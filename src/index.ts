@@ -3,10 +3,22 @@ import { config } from "dotenv";
 
 config();
 
+const botToken = process.env.SLACK_BOT_TOKEN;
+const signingSecret = process.env.SLACK_SIGNING_SECRET;
+
+if (!botToken || !signingSecret) {
+    throw new Error("SLACK_BOT_TOKEN and SLACK_SIGNING_SECRET must be set in the environment variables.");
+}
+
+
 const app = new App({
-  token: process.env.SLACK_BOT_TOKEN,
-  signingSecret: process.env.SLACK_SIGNING_SECRET,
+  token: botToken,
+  signingSecret,
 });
+
+const secretCodeword = process.env.SECRET_CODEWORD?.trim().toLowerCase();
+const codewordResponse = process.env.CODEWORD_RESPONSE ?? "You are right! Everybody's heart has a place for Manisa!";
+
 
 (async () => { 
   app.event("member_joined_channel", async ({ event, say}) => {
@@ -14,6 +26,20 @@ const app = new App({
     await say(`Hi <@${event.user}>! Hope you will have a great time here! :tada: Check out this link to get to iboos GitHub : https://github.com/iboobey`);
     }
   });
+if (secretCodeword) {   
+  app.message(async ({ message, say }) => {
+    if (!("text" in message) ||typeof message.text !== "string") {
+      return;
+    }
+
+    if (message.text.trim().toLowerCase() === secretCodeword) {
+      await say(codewordResponse);
+    }
+  });
+} else {
+    app.logger.warn("SECRET_CODEWORD is not set. Codeword listener is disabled.");
+}
+
   await app.start(process.env.PORT || 3000);
 
   app.logger.info("i-boot is running!");
