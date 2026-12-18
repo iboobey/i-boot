@@ -22,7 +22,7 @@ const codewordResponse = process.env.CODEWORD_RESPONSE ?? "You are right! Everyb
 
 (async () => { 
   app.event("member_joined_channel", async ({ event, say}) => {
-    if (event.channel === process.env.CHANEL_ID) {
+    if (event.channel === process.env.CHANNEL_ID) {
     await say(`Hi <@${event.user}>! Hope you will have a great time here! :tada: Check out this link to get to iboos GitHub : https://github.com/iboobey`);
     }
   });
