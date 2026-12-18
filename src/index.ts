@@ -23,7 +23,7 @@ const codewordResponse = process.env.CODEWORD_RESPONSE ?? "You are right! Everyb
 (async () => { 
   app.event("member_joined_channel", async ({ event, say}) => {
     if (event.channel === channelId) {
-    await say(`Hi <@${event.user}>! Hope you will have a great time here! :tada: Check out this link to get to iboos GitHub : https://github.com/iboobey`);
+    await say(`Hi <@${event.user}>! Hope you will have a great time here! :tada: Check out this link to get to iboo's GitHub : https://github.com/iboobey`);
     }
   });
 if (secretCodeword) {   
@@ -44,6 +44,19 @@ if (textWithoutMention === secretCodeword) {
 } else {
     app.logger.warn("SECRET_CODEWORD is not set. Codeword listener is disabled.");
 }
+
+app.command("/i-boot", async ({ ack }) => {
+  await ack({
+    response_type: "in_channel",
+    text: "i-boot is online. Today's wisdom: You can't buy happiness, but you can buy Turkish foods all of the time, and that's pretty much the same thing.",
+  });
+});
+
+
+
+
+
+
 
   await app.start(process.env.PORT || 3000);
 
