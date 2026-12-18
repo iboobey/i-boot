@@ -10,7 +10,7 @@ if (!botToken || !signingSecret) {
     throw new Error("SLACK_BOT_TOKEN and SLACK_SIGNING_SECRET must be set in the environment variables.");
 }
 
-
+const channelId = (process.env.CHANNEL_ID ?? process.env.CHANEL_ID)?.trim();
 const app = new App({
   token: botToken,
   signingSecret,
@@ -22,7 +22,7 @@ const codewordResponse = process.env.CODEWORD_RESPONSE ?? "You are right! Everyb
 
 (async () => { 
   app.event("member_joined_channel", async ({ event, say}) => {
-    if (event.channel === process.env.CHANNEL_ID) {
+    if (event.channel === channelId) {
     await say(`Hi <@${event.user}>! Hope you will have a great time here! :tada: Check out this link to get to iboos GitHub : https://github.com/iboobey`);
     }
   });
@@ -32,7 +32,12 @@ if (secretCodeword) {
       return;
     }
 
-    if (message.text.trim().toLowerCase() === secretCodeword) {
+   const textWithoutMention = message.text
+  .replace(/<@[^>]+>/g, "")
+  .trim()
+  .toLowerCase();
+
+if (textWithoutMention === secretCodeword) {
       await say(codewordResponse);
     }
   });
